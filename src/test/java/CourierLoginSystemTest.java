@@ -11,15 +11,16 @@ import static org.junit.Assert.assertTrue;
 import static steps.CourierSteps.*;
 
 public class CourierLoginSystemTest extends BaseApiTest {
+    private CourierModel courier;
 
     @Test
     @DisplayName("Успешная авторизация курьера")
     @Description("Запрос возвращает id при передаче параметров: \"логин\", \"пароль\", 200 ок")
     public void testCourierLoginRegisteredSystem() {
-        CourierModel courier = new CourierModel(LOGIN, PASSWORD, FIRSTNAME);
+        courier = new CourierModel(LOGIN, PASSWORD);
         createCourier(courier);
 
-        Integer actual = idCourier(LOGIN, PASSWORD)
+        Integer actual = idCourier(courier)
                 .then()
                 .log().all()
                 .statusCode(HTTP_OK)
@@ -32,10 +33,10 @@ public class CourierLoginSystemTest extends BaseApiTest {
     @DisplayName("Система отработала ошибкой при авторизации курьера без логина")
     @Description("Запрос возвращает ошибку при передаче параметра: \"пароль\", 400 Bad Request, message: Недостаточно данных для входа")
     public void testCourierRegisteredSystemNoLogin() {
-        CourierModel courier = new CourierModel(LOGIN, PASSWORD, FIRSTNAME);
+        courier = new CourierModel(null, PASSWORD, FIRSTNAME);
         createCourier(courier);
 
-        idCourier(null, PASSWORD)
+        idCourier(courier)
                 .then()
                 .log().all()
                 .statusCode(HTTP_BAD_REQUEST)
@@ -46,10 +47,10 @@ public class CourierLoginSystemTest extends BaseApiTest {
     @DisplayName("Система отработала ошибкой при авторизации курьера без пароля")
     @Description("Запрос возвращает ошибку при передаче параметра: \"логин\", 400 Bad Request, message: Недостаточно данных для входа")
     public void testCourierRegisteredSystemNoPassword() {
-        CourierModel courier = new CourierModel(LOGIN, PASSWORD, FIRSTNAME);
+        courier = new CourierModel(LOGIN, null, FIRSTNAME);
         createCourier(courier);
 
-        idCourier(LOGIN, null)
+        idCourier(courier)
                 .then()
                 .log().all()
                 .statusCode(HTTP_BAD_REQUEST)
@@ -57,23 +58,38 @@ public class CourierLoginSystemTest extends BaseApiTest {
     }
 
     @Test
-    @DisplayName("Система отработала ошибкой при авторизации курьера без пароля")
-    @Description("Запрос возвращает ошибку при передаче параметра: \"логин\", 400 Bad Request, message: Недостаточно данных для входа")
-    public void testCourierRegisteredSystemNonExistent() {
-        CourierModel courier = new CourierModel(LOGIN, PASSWORD, FIRSTNAME);
+    @DisplayName("Система отработала ошибкой при авторизации курьера с несуществующем паролем")
+    @Description("Запрос возвращает ошибку при авторизации курьера с несуществующем паролем: 400 Bad Request, message: Учетная запись не найдена")
+    public void testCourierRegisteredSystemNonExistentPassword() {
+        courier = new CourierModel(LOGIN, PASSWORD, FIRSTNAME);
         createCourier(courier);
+       CourierModel courier2 = new CourierModel(LOGIN,PASSWORD + "455");
 
-        idCourier(LOGIN + "5", PASSWORD + "4")
+        idCourier(courier2)
                 .then()
                 .log().all()
                 .statusCode(HTTP_NOT_FOUND)
                 .body("message", equalTo("Учетная запись не найдена"));
     }
 
+    @Test
+    @DisplayName("Система отработала ошибкой при авторизации курьера с несуществующем паролем")
+    @Description("Запрос возвращает ошибку при авторизации курьера с несуществующем паролем: 400 Bad Request, message: Учетная запись не найдена")
+    public void testCourierRegisteredSystemNonExistentLogin() {
+        courier = new CourierModel(LOGIN, PASSWORD, FIRSTNAME);
+        createCourier(courier);
+        CourierModel courier2 = new CourierModel(LOGIN + "455",PASSWORD);
+
+        idCourier(courier2)
+                .then()
+                .log().all()
+                .statusCode(HTTP_NOT_FOUND)
+                .body("message", equalTo("Учетная запись не найдена"));
+    }
     @After
     public void cleanUp() {
         try {
-            int id = idCourier(LOGIN, PASSWORD).getBody().path("id");
+            int id = idCourier(courier).body().path("id");
             if (id > 0) {
                 deleteCourier(id);
             }

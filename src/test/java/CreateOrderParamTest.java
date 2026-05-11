@@ -2,16 +2,19 @@ import com.google.gson.Gson;
 import io.qameta.allure.Description;
 import io.qameta.allure.junit4.DisplayName;
 import model.OrderModel;
+import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 
 import static java.net.HttpURLConnection.HTTP_CREATED;
 import static org.junit.Assert.assertTrue;
+import static steps.OrderSteps.cancelOrder;
 import static steps.OrderSteps.createOrder;
 
 @RunWith(Parameterized.class)
 public class CreateOrderParamTest extends BaseApiTest {
+    private Integer actual;
     private final String firstName;
     private final String lastName;
     private final String address;
@@ -54,12 +57,22 @@ public class CreateOrderParamTest extends BaseApiTest {
                 rentTime, deliveryDate, comment, color);
         String json = gson.toJson(order);
 
-        Integer actual = createOrder(json)
+        actual = createOrder(json)
                 .then()
                 .log().all()
                 .statusCode(HTTP_CREATED)
                 .extract()
                 .path("track");
         assertTrue(actual > 0);
+    }
+
+    @After
+    public void cleanUp() {
+        try {if(actual > 0){
+            cancelOrder(actual);
+            }
+        } catch (Exception e) {
+            System.out.println("Ошибка при отмене заказа: " + e.getMessage());
+        }
     }
 }

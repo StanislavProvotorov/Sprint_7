@@ -23,12 +23,11 @@ public class CourierSteps {
     }
 
     @Step("Получаем id курьера")
-    public static Response idCourier(String LOGIN, String PASSWORD) {
-        String jsonBody = String.format("{\"login\": \"%s\", \"password\": \"%s\"}", LOGIN, PASSWORD);
+    public static Response idCourier(CourierModel courier) {
         return given()
                 .log().all()
                 .contentType(ContentType.JSON)
-                .body(jsonBody)
+                .body(courier)
                 .when()
                 .post(ID_COURIER_PATH)
                 .then()

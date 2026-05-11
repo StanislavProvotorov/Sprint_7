@@ -4,8 +4,7 @@ import io.qameta.allure.Step;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 
-import static data.OrderData.CREATE_ORDER;
-import static data.OrderData.LIST_ORDER;
+import static data.OrderData.*;
 import static io.restassured.RestAssured.given;
 
 public class OrderSteps {
@@ -28,5 +27,16 @@ public class OrderSteps {
                 .get(LIST_ORDER)
                 .then()
                 .extract().response();
+    }
+
+    @Step("Отменяем заказ")
+    public static void cancelOrder(int actual){
+        String track = String.valueOf(actual);
+        given()
+                .log().all()
+                .contentType(ContentType.JSON)
+                .body(track)
+                .when()
+                .put(CANCEL_ORDER);
     }
 }

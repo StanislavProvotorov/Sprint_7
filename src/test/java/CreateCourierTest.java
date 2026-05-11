@@ -10,12 +10,13 @@ import static org.hamcrest.core.IsEqual.equalTo;
 import static steps.CourierSteps.*;
 
 public class CreateCourierTest extends BaseApiTest {
+    private CourierModel courier;
 
     @Test
     @DisplayName("Успешное создание учетной записи")
     @Description("Курьера можно создать с параметрами: \"логин\", \"пароль\", \"имя\", 201 Created, ok: true")
     public void testCreateCourierSuccess() {
-        CourierModel courier = new CourierModel(LOGIN, PASSWORD, FIRSTNAME);
+        courier = new CourierModel(LOGIN, PASSWORD, FIRSTNAME);
 
         createCourier(courier)
                 .then()
@@ -28,7 +29,7 @@ public class CreateCourierTest extends BaseApiTest {
     @DisplayName("Успешное создание учетной записи курьера без FirstName")
     @Description("Курьера можно создать используя параметры: \"логин\",\"пароль\", 201 Created, ok: true")
     public void testCreateCourierNoFirstName() {
-        CourierModel courier = new CourierModel(LOGIN, PASSWORD, null);
+        courier = new CourierModel(LOGIN, PASSWORD, null);
 
         createCourier(courier)
                 .then()
@@ -41,7 +42,7 @@ public class CreateCourierTest extends BaseApiTest {
     @DisplayName("Не возможно создать курьера с занятым логином")
     @Description("Создаем курьера с ранее созданым логином, 409 Сonflict, message: Этот логин уже используется")
     public void testCreateTwoIdenticalCouriers() {
-        CourierModel courier = new CourierModel(LOGIN, PASSWORD, FIRSTNAME);
+        courier = new CourierModel(LOGIN, PASSWORD, FIRSTNAME);
 
         createCourier(courier);
 
@@ -56,7 +57,7 @@ public class CreateCourierTest extends BaseApiTest {
     @DisplayName("Система отработала ошибкой на создание курьера без Login")
     @Description("Создаем курьера без Login, 400 Bad Request, message: Недостаточно данных для создания учетной записи")
     public void testCreateCourierNoLogin() {
-        CourierModel courier = new CourierModel(null, PASSWORD, FIRSTNAME);
+        courier = new CourierModel(null, PASSWORD, FIRSTNAME);
 
         createCourier(courier)
                 .then()
@@ -69,7 +70,7 @@ public class CreateCourierTest extends BaseApiTest {
     @DisplayName("Система отработала ошибкой на создание курьера без Password")
     @Description("Создаем курьера без Password, 400 Bad Request, message: Недостаточно данных для создания учетной записи")
     public void testCreateCourierNoPassword() {
-        CourierModel courier = new CourierModel(LOGIN, null, FIRSTNAME);
+        courier = new CourierModel(LOGIN, null, FIRSTNAME);
 
         createCourier(courier)
                 .then()
@@ -81,7 +82,7 @@ public class CreateCourierTest extends BaseApiTest {
     @After
     public void cleanUp() {
         try {
-            int id = idCourier(LOGIN, PASSWORD).getBody().path("id");
+            int id = idCourier(courier).getBody().path("id");
             if (id > 0) {
                 deleteCourier(id);
             }
