@@ -1,4 +1,3 @@
-import com.google.gson.Gson;
 import io.qameta.allure.Description;
 import io.qameta.allure.junit4.DisplayName;
 import model.OrderModel;
@@ -52,12 +51,10 @@ public class CreateOrderParamTest extends BaseApiTest {
     @DisplayName("Успешное создание заказа")
     @Description("Можно указать один из цветов — BLACK или GREY, оба цвета или совсем не указывать цвет, тело ответа содержит track, 201 Created")
     public void testCreateOrder() {
-        Gson gson = new Gson();
         OrderModel order = new OrderModel(firstName, lastName, address, metroStation, phone,
                 rentTime, deliveryDate, comment, color);
-        String json = gson.toJson(order);
 
-        actual = createOrder(json)
+        actual = createOrder(order)
                 .then()
                 .log().all()
                 .statusCode(HTTP_CREATED)

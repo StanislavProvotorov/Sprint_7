@@ -3,17 +3,18 @@ package steps;
 import io.qameta.allure.Step;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
+import model.OrderModel;
 
 import static data.OrderData.*;
 import static io.restassured.RestAssured.given;
 
 public class OrderSteps {
     @Step("Создаем заказ")
-    public static Response createOrder(String json) {
+    public static Response createOrder(OrderModel order) {
         return given()
                 .log().all()
                 .contentType(ContentType.JSON)
-                .body(json)
+                .body(order)
                 .when()
                 .post(CREATE_ORDER)
                 .then()
